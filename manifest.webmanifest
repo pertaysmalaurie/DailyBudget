@@ -1,5 +1,5 @@
 {
-  "name": "Mon budget 50/30/20",
+  "name": "DailyBudget",
   "short_name": "Budget",
   "start_url": "./",
   "scope": "./",
