@@ -182,7 +182,7 @@ for(let i=1;i<=+endOf(mon).slice(8);i++){const k=mon+'-'+String(i).padStart(2,'0
 cells+=`<button class="${k===sel?'sel':''} ${k===today?'today':''}" data-a="day" data-v="${k}">${i}<small class="${has&&bal(acc,k,M.list)<0?'neg':''}">${has?short(bal(acc,k,M.list)):''}</small></button>`}
 const day=M.mine.filter(t=>t.on===sel);
 return `<div class="card"><span class="mut">Solde en fin de mois</span><div class="big ${end<0?'neg':''}">${eur(end)}</div>${S.set.bar?`<div class="bar"><i style="width:${budget?Math.min(100,spent/budget*100):spent?100:0}%"></i></div><div class="row mut"><span>${eur(spent)} sur ${eur(budget)}</span><span class="${spent>budget?'neg':''}">${budget?Math.round(spent/budget*100)+' % dépensé':'Aucun budget'}</span></div>`:''}</div>
-<div class="card" id="swipe">${nav()}<div class="cal">${['L','M','M','J','V','S','D'].map(d=>`<span class="mut">${d}</span>`).join('')}${cells}</div></div>
+<div class="card" id="swipe">${nav()}<div class="cal">${['L','M','M','J','V','S','D'].map(d=>`<span class="mut">${d}</span>`).join('')}${cells}</div><p style="text-align:center;margin-top:8px"><button data-a="now" style="background:var(--pale);color:var(--blue);font-size:12px">Aujourd’hui</button></p></div>
 <div class="card"><b class="daytitle">${dt(sel).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</b>${day.map(row).join('')||'<p class="mut">Aucune transaction. Touchez + pour en ajouter une.</p>'}</div>`},
 ana(){const M=month(mon),out=flux==='out',items=M.mine.filter(t=>out?delta(t,acc)<0:delta(t,acc)>0);
 const sum=f=>M.mine.reduce((s,t)=>s+(f(delta(t,acc))?Math.abs(delta(t,acc)):0),0),inS=sum(d=>d>0),outS=sum(d=>d<0);
