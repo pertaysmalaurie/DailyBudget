@@ -113,6 +113,7 @@ header{display:grid;grid-template-columns:44px 1fr 44px}header>span:first-child{
 .sub{display:flex;align-items:center;gap:10px;margin:14px 0 8px}.card .sub h2{margin:0}.add{width:28px;height:28px;padding:0;border-radius:50%;background:var(--pale);color:var(--blue);font-size:18px;line-height:1;flex:none}
 .catfield{width:100%;background:none;border-radius:0;padding:8px 0;text-align:left;border-bottom:1px solid var(--line)}button.pick{background:var(--bg);font-size:12px}
 .sub h2{font-size:11px;font-weight:400;color:var(--mut)}button.pick.on{background:var(--pale);color:var(--blue)}
+.dialog.ask{display:flex;flex-direction:column;gap:8px;text-align:center}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -214,12 +215,12 @@ document.addEventListener('focusout',e=>{const i=e.target;if(i.id==='m')i.value=
 function txPage(){const p=page,d=p.d,t=d.t,as=S.acc.map(a=>[a.id,a.n]),to=getA(d.to);
 const g=t==='t'?(to?.t==='s'?['E']:[]):t==='d'?['F','D','E']:['R'];
 const cats=g.map(k=>`<optgroup label="${G[k]||'Revenus'}">${S.cats[k].map(c=>`<option value="${esc(k+'|'+c)}" ${d.g===k&&d.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</optgroup>`).join('');
-return head(p.id?'Modifier':'Ajouter')+types(t)+`<div class="card">${money(d.m)}${p.rec?pick('Appliquer à','scope',[['one','Cette date uniquement'],['next','Cette date et les suivantes']],'one'):''}
+return head(p.id?'Modifier':'Ajouter')+types(t)+`<div class="card">${money(d.m)}
 ${field('Date','date',d.date,'date')}${field('Libellé','lib',d.lib)}
 ${pick(t==='t'?'Depuis le compte':'Compte','from',as,d.from)}${t==='t'?pick('Vers le compte','to',as,d.to):''}
 ${g.length&&S.set.usecat!==false?`<input type="hidden" id="cat" value="${d.cat?esc(d.g+'|'+d.cat):''}"><button class="row catfield" data-a="pickcat"><span><span class="mut">Catégorie</span><br>${esc(d.cat||'Sans catégorie (facultatif)')}</span>${icon('chev','class="fl"')}</button>`:''}
 ${pick('Répétition','rec',REP,d.rec||'')}${field('Jusqu’au (facultatif)','end',d.end||'','date')}
-<p class="neg" id="err"></p><button class="pri" data-a="ok" style="width:100%">Enregistrer</button>${p.id?'<button class="ghost neg" data-a="del" style="width:100%">Supprimer</button>':''}</div>`}
+<p class="neg" id="err"></p><button class="pri" data-a="ok" style="width:100%">Enregistrer</button>${p.id?'<button class="ghost neg" data-a="del" style="width:100%">Supprimer</button>':''}</div>${p.ask?`<div class="veil" data-a="scope" data-v="cancel"></div><div class="dialog ask" role="dialog" aria-modal="true"><p>${p.ask==='del'?'Supprimer la transaction':'Appliquer la modification'}</p><button class="pri" data-a="scope" data-v="one">Cette date uniquement</button><button class="pri" data-a="scope" data-v="next">Cette date et les suivantes</button><button class="ghost" data-a="scope" data-v="cancel">Annuler</button></div>`:''}`}
 function todoPage(){const l=S.tx.filter(t=>t.cat==='');
 return head('À catégoriser')+(l.map(t=>{const g=t.t==='r'?['R']:t.t==='t'?['E']:['F','D','E'];
 return `<div class="card"><div class="row"><span class="grow">${esc(t.lib||(t.t==='r'?'Revenu':t.t==='t'?'Transfert':'Dépense'))}<br><span class="mut">${dt(t.date).toLocaleDateString('fr-FR')}${t.rec?' · récurrente':''}</span></span><b>${eur(t.m)}</b></div><select data-todo="${t.id}" aria-label="Catégorie" style="width:100%"><option value="">Choisir une catégorie</option>${g.map(k=>`<optgroup label="${G[k]||'Revenus'}">${S.cats[k].map(c=>`<option value="${esc(k+'|'+c)}">${esc(c)}</option>`).join('')}</optgroup>`).join('')}</select></div>`}).join('')||'<div class="card mut">Tout est catégorisé.</div>')}
@@ -245,9 +246,9 @@ function cut(t,on){if(on<=t.date)S.tx=S.tx.filter(x=>x!==t);else{const d=dt(on);
 function restore(t){try{const x=JSON.parse(t);if(!x.set||!x.cats?.R||!x.acc?.length||!Array.isArray(x.tx))throw 0;S=x;acc=S.set.def;done()}catch(e){$('#err').textContent='Ces données ne sont pas une sauvegarde de cette version.'}}
 const stack=[];history.scrollRestoration='manual';
 function done(){save();if(stack.length)history.back();else{page=null;render()}}
-addEventListener('popstate',()=>{const p=stack.pop();if(p){tab=p.tab;page=p.page}menu=false;ec=null;render()});
+addEventListener('popstate',()=>{if(page?.ask){page.ask='';history.pushState(null,'');render();return}const p=stack.pop();if(p){tab=p.tab;page=p.page}menu=false;ec=null;render()});
 const A={
-tab:v=>tab=v,menu:()=>menu=!menu,sign:()=>{if(val('bal')==='')return false;setBal(-val('bal'));save()},signstart:()=>{const i=$('#start');if(i.value!=='')i.value=-i.value;return false},pickcat:()=>{read();page={k:'pick',from:page}},choose:v=>{const d=page.from.d,[k,i]=v.split('|');d.g=v?k:'';d.cat=v?S.cats[k][+i]:'';history.back();return false},todo:()=>page={k:'todo'},set:()=>{page={k:'set'};ec=null},pt:v=>pt=v,type:v=>{read();page.d.t=v},chip:v=>{const [k,i]=v.split('|');ec={k,i:+i};page={...page}},closecat:()=>{history.back();return false},
+tab:v=>tab=v,menu:()=>menu=!menu,sign:()=>{if(val('bal')==='')return false;setBal(-val('bal'));save()},signstart:()=>{const i=$('#start');if(i.value!=='')i.value=-i.value;return false},pickcat:()=>{read();page={k:'pick',from:page}},choose:v=>{const d=page.from.d,[k,i]=v.split('|');d.g=v?k:'';d.cat=v?S.cats[k][+i]:'';history.back();return false},scope:v=>{const a=page.ask;page.ask='';if(v==='cancel')return;page.scope=v;A[a](null,{dataset:{sure:1}});return false},todo:()=>page={k:'todo'},set:()=>{page={k:'set'};ec=null},pt:v=>pt=v,type:v=>{read();page.d.t=v},chip:v=>{const [k,i]=v.split('|');ec={k,i:+i};page={...page}},closecat:()=>{history.back();return false},
 okcat:()=>{const n=val('cn').trim(),l=S.cats[ec.k];if(!n||l.some((c,i)=>c===n&&i!==ec.i))return false;const d=page.from?.d;if(d&&d.g===ec.k&&d.cat===l[ec.i])d.cat=n;if(ec.i<0)l.push(n);else l[ec.i]=n;save();history.back();return false},
 delcat:()=>{const l=S.cats[ec.k];if(l.length>1){const d=page.from?.d;if(d&&d.g===ec.k&&d.cat===l[ec.i])d.g=d.cat='';l.splice(ec.i,1);save();history.back()}return false},
 reset:(v,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toucher à nouveau pour tout effacer';return false}S=JSON.parse(DEF);tab='cal';page=null;save();const n=stack.length;stack.length=0;if(n)history.go(-n);render();return false},back:()=>{history.back();return false},sub:v=>page={k:'set',sub:v},flux:v=>{flux=v;slice=null},ft:v=>ft=v,slice:v=>slice=slice===+v?null:+v,pick:v=>{mon=v;sel=v+'-01'},
@@ -261,12 +262,13 @@ if(d.t==='t'){if(d.from===d.to)return err('Choisissez deux comptes différents.'
 else if(!d.cat||!(d.t==='r'?d.g==='R':G[d.g])){d.g=d.t==='r'?'R':'D';d.cat=''}
 const n={id:uid(),t:d.t,m,date:d.date,lib:d.lib.trim(),g:d.g,cat:d.cat,rec:d.rec,end:d.rec?d.end:'',from:d.from,to:d.t==='t'?d.to:'',ex:[]};
 const old=S.tx.find(x=>x.id===page.id);
+if(old&&page.rec&&!page.scope){page.ask='ok';return}
 if(!old)S.tx.push(n);else if(!page.rec){n.id=old.id;S.tx[S.tx.indexOf(old)]=n}
-else if(val('scope')==='one'){old.ex.push(page.on);n.rec=n.end='';S.tx.push(n)}
+else if(page.scope==='one'){old.ex.push(page.on);n.rec=n.end='';S.tx.push(n)}
 else{n.ex=old.ex.filter(x=>x>page.on);cut(old,page.on);S.tx.push(n)}
 sel=n.date;mon=sel.slice(0,7);done();return false},
-del:(v,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toucher à nouveau pour supprimer';return false}
-const t=S.tx.find(x=>x.id===page.id);if(!page.rec)S.tx=S.tx.filter(x=>x!==t);else if(val('scope')==='one')t.ex.push(page.on);else cut(t,page.on);done();return false},
+del:(v,b)=>{if(page.rec&&!page.scope){read();page.ask='del';return}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toucher à nouveau pour supprimer';return false}
+const t=S.tx.find(x=>x.id===page.id);if(!page.rec)S.tx=S.tx.filter(x=>x!==t);else if(page.scope==='one')t.ex.push(page.on);else cut(t,page.on);done();return false},
 acc:v=>page={k:'acc',id:v,d:getA(v)||{n:'',t:'s',start:0,goal:0}},
 okacc:()=>{const n=val('n').trim();if(!n){$('#err').textContent='Donnez un nom au compte.';return false}
 const a={id:page.id||uid(),n,t:val('at'),start:+val('start')||0,goal:val('at')==='s'?+val('goal')||0:0};if(page.id)S.acc[S.acc.findIndex(x=>x.id===a.id)]=a;else S.acc.push(a);done();return false},
